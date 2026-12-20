@@ -31,6 +31,7 @@ target_sources(TheWyde PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
+    Source/UserPresets.h
     Source/dsp/WydeDsp.h)
 
 target_compile_definitions(TheWyde PUBLIC

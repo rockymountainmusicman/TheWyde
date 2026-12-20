@@ -16,6 +16,12 @@ This is an independent design and is not affiliated with or endorsed by any hard
 * **Output**; correlation meters show the stereo correlation before and after (red = out of phase). 9 presets. Resizable window.
 * A mono input is fed to both sides (it has no side signal, so it stays mono).
 
+## Presets
+The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
+a name and stores all the current settings in `Documents / uFx Presets / TheWyde` (a small `.ufxpreset` file, safe to copy to another
+computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
+the TheWyde built into The Workshop.
+
 ## Build
 Push to GitHub; Actions builds the VST3 and standalone app with JUCE 8, runs the DSP test and builds a Windows installer.
 Manufacturer: uFx (`uFx1`), plugin code `Wyde`.
