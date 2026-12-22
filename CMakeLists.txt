@@ -18,8 +18,11 @@ juce_add_plugin(TheWyde
     COMPANY_NAME "uFx"
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE Wyde
-    FORMATS VST3 Standalone
+    FORMATS VST3 Standalone AU
     PRODUCT_NAME "TheWyde"
+    BUNDLE_ID com.ufxaudio.thewyde
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "TheWyde needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
