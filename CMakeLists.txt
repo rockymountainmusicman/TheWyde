@@ -52,6 +52,11 @@ target_compile_definitions(TheWyde PUBLIC
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
 
+# ASIO drivers in the Windows standalone app. JUCE has shipped the ASIO headers since 8.0.11, so no SDK folder is needed here.
+if(WIN32)
+    target_compile_definitions(TheWyde PUBLIC JUCE_ASIO=1)
+endif()
+
 target_link_libraries(TheWyde
     PRIVATE
         juce::juce_audio_utils
