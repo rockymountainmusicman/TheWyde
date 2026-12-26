@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 
@@ -31,7 +32,7 @@ TheWydeProcessor::TheWydeProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -45,6 +46,7 @@ bool TheWydeProcessor::isBusesLayoutSupported (const BusesLayout& l) const
 
 void TheWydeProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     widener.prepare (sampleRate);
     cIn.reset();
     cOut.reset();
@@ -52,6 +54,7 @@ void TheWydeProcessor::prepareToPlay (double sampleRate, int)
 
 void TheWydeProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     if (buffer.getNumChannels() < 2) return;
@@ -117,7 +120,7 @@ void TheWydeProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
 
     const juce::StringArray keep { "output" };
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (! keep.contains (p->paramID))
                 p->setValueNotifyingHost (p->getDefaultValue());
@@ -127,7 +130,7 @@ void TheWydeProcessor::applyPreset (int index)
             p->setValueNotifyingHost (p->convertTo0to1 (kv.second));
 }
 
-juce::AudioProcessorEditor* TheWydeProcessor::createEditor() { return new TheWydeEditor (*this); }
+juce::AudioProcessorEditor* TheWydeProcessor::createEditor() { return umberfield::withBookends (new TheWydeEditor (*this), apvts); }
 
 void TheWydeProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -136,6 +139,7 @@ void TheWydeProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void TheWydeProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
